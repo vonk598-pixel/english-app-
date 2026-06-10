@@ -1,0 +1,18 @@
+{
+  "name": "Listen & Shadow — English Practice",
+  "short_name": "Listen & Shadow",
+  "description": "Pratique ingles com vozes nativas, shadowing e analise de pronuncia",
+  "start_url": "/english-app/",
+  "display": "standalone",
+  "background_color": "#0f0f14",
+  "theme_color": "#0f0f14",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%230f0f14'/><text y='68' x='50' text-anchor='middle' font-size='60'>🎧</text></svg>",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

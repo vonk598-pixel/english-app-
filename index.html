@@ -1,0 +1,1001 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+
+  <meta name="theme-color" content="#0f0f14">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Listen & Shadow">
+  <link rel="manifest" href="manifest.json">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Listen & Shadow</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap');
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg:#0f0f14;--surface:#17171f;--surface2:#1e1e28;--border:#2a2a38;
+  --accent:#7c6fcd;--aglow:rgba(124,111,205,0.18);--accent2:#4fc4a0;
+  --text:#e8e6f0;--muted:#7a788f;--yellow:#f5c842;
+  --red:#e05c5c;--green:#4fc4a0;--orange:#f0a04b;
+  --shadow:rgba(124,111,205,0.35);
+}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;padding:24px 16px 64px}
+
+/* ── HEADER ── */
+.hdr{text-align:center;margin-bottom:22px}
+.hdr-eye{font-size:10px;font-weight:600;letter-spacing:.22em;text-transform:uppercase;color:var(--accent);margin-bottom:8px}
+.hdr-title{font-family:'DM Serif Display',serif;font-size:clamp(26px,6vw,40px);line-height:1.15}
+.hdr-title em{font-style:italic;color:var(--accent)}
+.hdr-sub{font-size:13px;color:var(--muted);margin-top:6px}
+
+/* ── API BANNER ── */
+.api-banner{max-width:680px;margin:0 auto 18px;background:rgba(124,111,205,.1);border:1px solid var(--accent);border-radius:12px;padding:14px 18px;display:flex;align-items:flex-start;gap:12px}
+.api-icon{font-size:18px;flex-shrink:0;margin-top:2px}
+.api-body{font-size:13px;line-height:1.6;flex:1}
+.api-body strong{color:var(--accent)}
+.api-body a{color:var(--accent2)}
+.api-row{display:flex;gap:8px;margin-top:10px}
+.api-input{flex:1;background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:8px 12px;font-family:'DM Sans',sans-serif;font-size:13px;color:var(--text);outline:none}
+.api-input:focus{border-color:var(--accent)}
+.api-save{background:var(--accent);color:#fff;border:none;border-radius:8px;padding:8px 16px;font-size:13px;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif;white-space:nowrap}
+.api-status{font-size:12px;margin-top:6px}
+.api-status.ok{color:var(--green)}
+.api-status.err{color:var(--red)}
+
+/* ── TABS ── */
+.tabs{display:flex;gap:5px;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:5px;max-width:560px;margin:0 auto 22px}
+.tab{flex:1;background:transparent;border:none;border-radius:8px;padding:9px 6px;font-family:'DM Sans',sans-serif;font-size:12px;font-weight:500;color:var(--muted);cursor:pointer;transition:all .2s;display:flex;align-items:center;justify-content:center;gap:5px}
+.tab.active{background:var(--accent);color:#fff;box-shadow:0 0 14px var(--shadow)}
+
+/* ── CARD ── */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:16px;overflow:hidden;max-width:680px;margin:0 auto}
+.card-top{padding:16px 20px 14px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}
+.card-lbl{font-size:11px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.voice-row{display:flex;gap:5px;flex-wrap:wrap}
+.vpill{background:var(--surface2);border:1.5px solid var(--border);border-radius:20px;padding:4px 12px;font-size:12px;font-weight:500;color:var(--muted);cursor:pointer;transition:all .15s}
+.vpill.active{border-color:var(--accent);color:var(--accent);background:var(--aglow)}
+
+/* ── SECTION LABEL ── */
+.slbl{font-size:11px;font-weight:600;letter-spacing:.13em;text-transform:uppercase;color:var(--muted);margin-bottom:10px}
+
+/* ── INPUT SECTION ── */
+.input-sec{padding:18px 20px}
+textarea{width:100%;min-height:130px;background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:13px 15px;font-family:'DM Sans',sans-serif;font-size:14px;line-height:1.75;color:var(--text);resize:vertical;outline:none;transition:border-color .2s}
+textarea:focus{border-color:var(--accent)}
+textarea::placeholder{color:var(--muted);font-style:italic}
+.load-btn{margin-top:10px;width:100%;background:var(--accent);color:#fff;border:none;border-radius:9px;padding:12px;font-family:'DM Sans',sans-serif;font-size:14px;font-weight:600;cursor:pointer;transition:all .15s;box-shadow:0 0 16px var(--shadow)}
+.load-btn:hover{opacity:.88;transform:translateY(-1px)}
+.load-btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
+
+/* ── PLAYER SECTION ── */
+.player-sec{display:none;padding:0 20px 22px}
+.player-sec.show{display:block}
+.edit-row{display:flex;justify-content:flex-end;padding:10px 0 0}
+.edit-lnk{font-size:12px;color:var(--muted);cursor:pointer;text-decoration:underline;text-underline-offset:3px;background:none;border:none;font-family:'DM Sans',sans-serif}
+.edit-lnk:hover{color:var(--accent)}
+
+/* speed */
+.ctrl-row{display:flex;align-items:center;gap:10px;margin:14px 0;flex-wrap:wrap}
+.spd-lbl{font-size:12px;color:var(--muted);font-weight:500;white-space:nowrap}
+.spd-pills{display:flex;gap:5px}
+.spill{background:var(--surface2);border:1.5px solid var(--border);border-radius:16px;padding:4px 11px;font-size:12px;font-weight:600;color:var(--muted);cursor:pointer;transition:all .15s}
+.spill.active{border-color:var(--accent2);color:var(--accent2);background:rgba(79,196,160,.12)}
+
+/* play bar */
+.play-bar{display:flex;align-items:center;gap:12px;background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:13px 15px;margin-bottom:16px}
+.play-btn{width:46px;height:46px;border-radius:50%;background:var(--accent);border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all .15s;box-shadow:0 0 12px var(--shadow)}
+.play-btn:hover{transform:scale(1.07)}
+.play-btn:disabled{opacity:.4;cursor:not-allowed;transform:none}
+.play-btn svg{width:20px;height:20px;fill:#fff}
+.prog-wrap{flex:1;display:flex;flex-direction:column;gap:5px}
+.prog-bg{width:100%;height:4px;background:var(--border);border-radius:4px;overflow:hidden;cursor:pointer}
+.prog-fill{height:100%;background:var(--accent);border-radius:4px;width:0%;transition:width .3s linear}
+.prog-time{font-size:11px;color:var(--muted);display:flex;justify-content:space-between}
+.rep-btn{width:34px;height:34px;border-radius:50%;background:transparent;border:1.5px solid var(--border);cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;color:var(--muted);font-size:14px;transition:all .15s}
+.rep-btn.active{border-color:var(--accent2);color:var(--accent2)}
+
+/* loading dots */
+.ld-audio{display:none;align-items:center;gap:10px;padding:8px 0 14px;font-size:13px;color:var(--muted)}
+.ld-audio.show{display:flex}
+.dots span{display:inline-block;animation:bounce 1s infinite}
+.dots span:nth-child(2){animation-delay:.15s}
+.dots span:nth-child(3){animation-delay:.3s}
+@keyframes bounce{0%,80%,100%{transform:translateY(0)}40%{transform:translateY(-5px)}}
+
+/* reading area */
+.reading-area{background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:18px 16px;font-family:'DM Serif Display',serif;font-size:17px;line-height:1.9;color:var(--text);min-height:80px}
+.word{display:inline;cursor:pointer;border-radius:3px;padding:1px 2px;transition:background .12s,color .12s}
+.word:hover{color:var(--accent)}
+.word.hi{background:var(--yellow);color:#1a1200;border-radius:4px}
+
+/* sentence nav */
+.sent-nav{display:none;margin-top:12px;gap:7px;flex-wrap:wrap}
+.sent-nav.show{display:flex}
+.sbtn{flex:1;min-width:80px;background:var(--surface2);border:1.5px solid var(--border);border-radius:8px;padding:8px 10px;font-family:'DM Sans',sans-serif;font-size:12px;font-weight:500;color:var(--muted);cursor:pointer;transition:all .15s;text-align:center}
+.sbtn:hover{border-color:var(--accent);color:var(--accent)}
+.sbtn.on{border-color:var(--accent2);color:var(--accent2);background:rgba(79,196,160,.08)}
+.sbtn:disabled{opacity:.4;cursor:not-allowed}
+
+/* shadow panel */
+.shad-btn{margin-top:14px;width:100%;background:transparent;border:1.5px solid var(--accent2);color:var(--accent2);border-radius:9px;padding:10px;font-family:'DM Sans',sans-serif;font-size:13px;font-weight:600;cursor:pointer;transition:all .15s;display:flex;align-items:center;justify-content:center;gap:8px}
+.shad-btn:hover{background:rgba(79,196,160,.1)}
+.shad-btn.on{background:rgba(79,196,160,.15)}
+.shad-panel{display:none;margin-top:12px;background:rgba(79,196,160,.06);border:1px solid rgba(79,196,160,.25);border-radius:12px;padding:14px 16px}
+.shad-panel.show{display:block}
+.shad-title{font-size:11px;font-weight:600;letter-spacing:.13em;text-transform:uppercase;color:var(--accent2);margin-bottom:10px}
+.shad-steps{display:flex;flex-direction:column;gap:8px}
+.shad-step{display:flex;align-items:flex-start;gap:10px;font-size:13px;line-height:1.5}
+.step-n{width:22px;height:22px;border-radius:50%;background:var(--accent2);color:#0f0f14;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px}
+
+/* ── PRONUNCIATION SECTION ── */
+.pron-sec{display:none;padding:18px 20px 22px}
+.txt-preview{background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:14px 16px;font-family:'DM Serif Display',serif;font-size:15px;line-height:1.85;color:var(--text);margin-bottom:16px;max-height:160px;overflow-y:auto}
+.txt-preview-empty{color:var(--muted);font-style:italic;font-family:'DM Sans',sans-serif;font-size:13px}
+
+.rec-area{display:flex;flex-direction:column;align-items:center;gap:14px;padding:20px 0 16px}
+.rec-timer{font-size:24px;font-weight:300;color:var(--red);font-family:'DM Serif Display',serif;min-height:32px}
+.wave{display:flex;align-items:center;justify-content:center;gap:3px;height:36px}
+.wave span{display:inline-block;width:3px;background:var(--accent);border-radius:3px;height:8px;transition:height .1s}
+.rec-btn{width:80px;height:80px;border-radius:50%;background:var(--surface2);border:2px solid var(--border);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:32px;transition:all .2s}
+.rec-btn:hover{border-color:var(--red)}
+.rec-btn.recording{background:rgba(224,92,92,.15);border-color:var(--red);animation:pulse 1.2s ease-out infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(224,92,92,.4)}70%{box-shadow:0 0 0 18px rgba(224,92,92,0)}100%{box-shadow:0 0 0 0 rgba(224,92,92,0)}}
+.rec-lbl{font-size:13px;color:var(--muted);font-weight:500}
+
+.rec-playback{display:none;background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:12px 14px;margin-bottom:14px;align-items:center;gap:12px}
+.rec-playback.show{display:flex}
+.mini-play{width:34px;height:34px;border-radius:50%;background:var(--accent);border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.mini-play svg{width:14px;height:14px;fill:#fff}
+.rec-plbl{font-size:13px;color:var(--muted);flex:1}
+
+.analyze-btn{width:100%;background:linear-gradient(135deg,var(--accent),#5a4db5);color:#fff;border:none;border-radius:9px;padding:13px;font-family:'DM Sans',sans-serif;font-size:14px;font-weight:600;cursor:pointer;transition:all .15s;display:flex;align-items:center;justify-content:center;gap:8px;margin-top:4px}
+.analyze-btn:hover{opacity:.88;transform:translateY(-1px)}
+.analyze-btn:disabled{opacity:.4;cursor:not-allowed;transform:none}
+
+.an-loading{display:none;text-align:center;padding:28px 0 8px;color:var(--muted);font-size:13px}
+.an-loading.show{display:block}
+.spinner{display:inline-block;width:28px;height:28px;border:3px solid var(--border);border-top-color:var(--accent);border-radius:50%;animation:spin .8s linear infinite;margin-bottom:10px}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* feedback blocks */
+.fb-result{display:none;margin-top:16px}
+.fb-result.show{display:block}
+.score-band{display:flex;align-items:center;gap:14px;background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:14px 16px;margin-bottom:14px}
+.score-circle{width:56px;height:56px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:700;flex-shrink:0;border:2px solid}
+.score-circle.great{border-color:var(--green);color:var(--green);background:rgba(79,196,160,.1)}
+.score-circle.good{border-color:var(--orange);color:var(--orange);background:rgba(240,160,75,.1)}
+.score-circle.needs-work{border-color:var(--red);color:var(--red);background:rgba(224,92,92,.1)}
+.score-info{flex:1}
+.score-title{font-size:15px;font-weight:600;margin-bottom:3px}
+.score-sub{font-size:12px;color:var(--muted)}
+.fb-blk{border-radius:10px;padding:13px 15px;margin-bottom:10px}
+.fb-blk.pos{background:rgba(79,196,160,.08);border-left:3px solid var(--green)}
+.fb-blk.imp{background:rgba(240,160,75,.08);border-left:3px solid var(--orange)}
+.fb-blk.err{background:rgba(224,92,92,.08);border-left:3px solid var(--red)}
+.fb-blk.tip{background:rgba(124,111,205,.08);border-left:3px solid var(--accent)}
+.fb-blk-t{font-size:10px;font-weight:700;letter-spacing:.13em;text-transform:uppercase;margin-bottom:7px}
+.fb-blk.pos .fb-blk-t{color:var(--green)}
+.fb-blk.imp .fb-blk-t{color:var(--orange)}
+.fb-blk.err .fb-blk-t{color:var(--red)}
+.fb-blk.tip .fb-blk-t{color:var(--accent)}
+.fb-blk p,.fb-blk li{font-size:13px;line-height:1.7}
+.fb-blk ul{padding-left:16px}
+.fb-blk li{margin-bottom:4px}
+.cmp-box{background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:13px 15px;margin-bottom:10px;display:flex;flex-direction:column;gap:10px}
+.cmp-item .cmp-lbl{font-size:10px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;margin-bottom:4px}
+.cmp-item.orig .cmp-lbl{color:var(--accent2)}
+.cmp-item.yours .cmp-lbl{color:var(--orange)}
+.cmp-item .cmp-txt{font-size:13px;line-height:1.6}
+.retry-btn{width:100%;margin-top:10px;background:transparent;border:1.5px solid var(--border);color:var(--muted);border-radius:9px;padding:11px;font-family:'DM Sans',sans-serif;font-size:13px;font-weight:600;cursor:pointer;transition:all .15s}
+.retry-btn:hover{border-color:var(--accent);color:var(--accent)}
+
+/* toast */
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--accent);color:#fff;border-radius:24px;padding:10px 20px;font-size:13px;font-weight:500;opacity:0;transition:all .3s;pointer-events:none;z-index:100;white-space:nowrap}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.toast.err{background:var(--red)}
+
+@media(max-width:500px){
+  .card-top{flex-direction:column;align-items:flex-start}
+  .reading-area{font-size:15px}
+  .play-bar{padding:11px;gap:9px}
+  .tabs{max-width:100%}
+}
+
+  /* ── OCR UPLOAD ── */
+  .ocr-zone{margin-bottom:14px;border:2px dashed var(--border);border-radius:12px;padding:18px 16px;text-align:center;cursor:pointer;transition:all .2s;position:relative;background:var(--surface2)}
+  .ocr-zone:hover,.ocr-zone.drag{border-color:var(--accent);background:var(--aglow)}
+  .ocr-zone input[type=file]{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
+  .ocr-icon{font-size:28px;margin-bottom:6px}
+  .ocr-title{font-size:13px;font-weight:600;color:var(--text);margin-bottom:3px}
+  .ocr-sub{font-size:11px;color:var(--muted)}
+  .ocr-preview{display:none;margin-bottom:12px;border-radius:10px;overflow:hidden;border:1px solid var(--border);position:relative}
+  .ocr-preview.show{display:block}
+  .ocr-preview img{width:100%;max-height:180px;object-fit:cover;display:block}
+  .ocr-preview-lbl{position:absolute;bottom:0;left:0;right:0;background:rgba(15,15,20,.85);padding:6px 10px;font-size:11px;color:var(--muted);display:flex;align-items:center;gap:6px}
+  .ocr-loading{display:none;align-items:center;gap:10px;padding:10px 0;font-size:13px;color:var(--muted)}
+  .ocr-loading.show{display:flex}
+  .ocr-spinner{width:18px;height:18px;border:2px solid var(--border);border-top-color:var(--accent);border-radius:50%;animation:spin .7s linear infinite;flex-shrink:0}
+  .divider-or{display:flex;align-items:center;gap:10px;margin:14px 0;color:var(--muted);font-size:11px;font-weight:600;letter-spacing:.1em;text-transform:uppercase}
+  .divider-or::before,.divider-or::after{content:'';flex:1;height:1px;background:var(--border)}
+</style>
+</head>
+<body>
+
+<div class="hdr">
+  <div class="hdr-eye">English Practice</div>
+  <h1 class="hdr-title">Listen &amp; <em>Shadow</em></h1>
+  <p class="hdr-sub">Ouça, leia, grave e receba feedback da sua pronúncia.</p>
+</div>
+
+<!-- API KEY -->
+<div class="api-banner">
+  <div class="api-icon">🔑</div>
+  <div class="api-body">
+    <strong>ElevenLabs API Key</strong> — gratuita em
+    <a href="https://elevenlabs.io/app/settings/api-keys" target="_blank">elevenlabs.io/app/settings/api-keys</a>
+    <div class="api-row">
+      <input class="api-input" type="password" id="apiKeyInput" placeholder="sk-...">
+      <button class="api-save" onclick="saveApiKey()">Salvar</button>
+    </div>
+    <div class="api-status" id="apiStatus"></div>
+  </div>
+</div>
+
+<!-- TABS -->
+<div class="tabs">
+  <button class="tab active" id="tab-listen" onclick="switchTab('listen')">🎧 Listening</button>
+  <button class="tab" id="tab-shadow" onclick="switchTab('shadow')">🗣️ Shadowing</button>
+  <button class="tab" id="tab-pron" onclick="switchTab('pron')">🎙️ Pronúncia</button>
+</div>
+
+<!-- CARD -->
+<div class="card">
+
+  <!-- Voice selector (always visible) -->
+  <div class="card-top">
+    <span class="card-lbl">Narrador</span>
+    <div class="voice-row">
+      <div class="vpill active" onclick="selectVoice(this,'us_male')">🇺🇸 American</div>
+      <div class="vpill" onclick="selectVoice(this,'us_female')">🇺🇸 American ♀</div>
+      <div class="vpill" onclick="selectVoice(this,'uk_male')">🇬🇧 British</div>
+      <div class="vpill" onclick="selectVoice(this,'uk_female')">🇬🇧 British ♀</div>
+    </div>
+  </div>
+
+  <!-- INPUT -->
+  <div class="input-sec" id="inputSec">
+
+    <!-- OCR UPLOAD -->
+    <div class="slbl">📸 Envie um print do Samsung Notes</div>
+    <div class="ocr-zone" id="ocrZone"
+      ondragover="event.preventDefault();this.classList.add('drag')"
+      ondragleave="this.classList.remove('drag')"
+      ondrop="handleDrop(event)">
+      <input type="file" id="ocrFile" accept="image/*" onchange="handleFileSelect(event)">
+      <div class="ocr-icon">🖼️</div>
+      <div class="ocr-title">Toque para escolher a imagem</div>
+      <div class="ocr-sub">Foto ou print do Samsung Notes — o texto será extraído automaticamente</div>
+    </div>
+
+    <div class="ocr-preview" id="ocrPreview">
+      <img id="ocrImg" src="" alt="preview">
+      <div class="ocr-preview-lbl">
+        <span>🔍</span>
+        <span id="ocrPreviewLbl">Imagem carregada</span>
+      </div>
+    </div>
+
+    <div class="ocr-loading" id="ocrLoading">
+      <div class="ocr-spinner"></div>
+      <span>Lendo o texto da imagem…</span>
+    </div>
+
+    <div class="divider-or">ou escreva diretamente</div>
+
+    <div class="slbl">✍️ Cole ou escreva o texto corrigido</div>
+    <textarea id="textInput" placeholder="O texto extraído da imagem aparecerá aqui automaticamente…"></textarea>
+    <button class="load-btn" id="loadBtn" onclick="loadText()">Gerar áudio →</button>
+  </div>
+
+  <!-- PLAYER (Listening + Shadowing) -->
+  <div class="player-sec" id="playerSec">
+    <div class="edit-row">
+      <button class="edit-lnk" onclick="resetToInput()">← Editar texto</button>
+    </div>
+
+    <div class="ld-audio" id="ldAudio">
+      <div class="dots"><span>●</span><span>●</span><span>●</span></div>
+      Gerando áudio com voz nativa…
+    </div>
+
+    <div class="ctrl-row">
+      <span class="spd-lbl">Velocidade:</span>
+      <div class="spd-pills">
+        <div class="spill" onclick="setSpeed(0.7,this)">0.7×</div>
+        <div class="spill active" onclick="setSpeed(1.0,this)">1.0×</div>
+        <div class="spill" onclick="setSpeed(1.2,this)">1.2×</div>
+      </div>
+    </div>
+
+    <div class="play-bar">
+      <button class="play-btn" id="playBtn" onclick="togglePlay()" disabled>
+        <svg id="playIco" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+      </button>
+      <div class="prog-wrap">
+        <div class="prog-bg" onclick="seekAudio(event)">
+          <div class="prog-fill" id="progFill"></div>
+        </div>
+        <div class="prog-time">
+          <span id="timeCur">0:00</span>
+          <span id="timeTot">—</span>
+        </div>
+      </div>
+      <button class="rep-btn" id="repBtn" onclick="toggleRepeat()">🔁</button>
+    </div>
+
+    <div class="slbl" style="margin-bottom:10px">Reading — toque em uma palavra para ouvi-la</div>
+    <div class="reading-area" id="readingArea"></div>
+
+    <!-- sentence nav (shadowing only) -->
+    <div class="sent-nav" id="sentNav"></div>
+
+    <!-- shadow guide (shadowing only) -->
+    <button class="shad-btn" id="shadBtn" onclick="toggleShadow()" style="display:none">
+      🗣️ Guia de Shadowing
+    </button>
+    <div class="shad-panel" id="shadPanel">
+      <div class="shad-title">Como fazer Shadowing</div>
+      <div class="shad-steps">
+        <div class="shad-step"><div class="step-n">1</div><span>Ouça o texto completo uma vez, só prestando atenção.</span></div>
+        <div class="shad-step"><div class="step-n">2</div><span>Reduza para <strong>0.7×</strong> e leia o texto com os olhos enquanto ouve.</span></div>
+        <div class="shad-step"><div class="step-n">3</div><span>Use os botões de frase abaixo para repetir cada sentença.</span></div>
+        <div class="shad-step"><div class="step-n">4</div><span>Repita em voz alta <em>junto</em> com o áudio — imite ritmo e entonação.</span></div>
+        <div class="shad-step"><div class="step-n">5</div><span>Quando confortável, volte para <strong>1.0×</strong>.</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PRONUNCIATION -->
+  <div class="pron-sec" id="pronSec">
+    <div class="slbl">Texto para leitura</div>
+    <div class="txt-preview" id="txtPreview">
+      <span class="txt-preview-empty">Carregue um texto primeiro na aba Listening.</span>
+    </div>
+
+    <div class="rec-area">
+      <div class="rec-timer" id="recTimer"></div>
+      <div class="wave" id="wave">
+        <span></span><span></span><span></span><span></span><span></span>
+        <span></span><span></span><span></span><span></span><span></span>
+      </div>
+      <button class="rec-btn" id="recBtn" onclick="toggleRec()">🎙️</button>
+      <div class="rec-lbl" id="recLbl">Toque para gravar sua leitura</div>
+    </div>
+
+    <div class="rec-playback" id="recPlayback">
+      <button class="mini-play" onclick="playRec()">
+        <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+      </button>
+      <span class="rec-plbl">Sua gravação — ouça antes de analisar</span>
+    </div>
+
+    <button class="analyze-btn" id="analyzeBtn" onclick="analyze()" disabled>
+      🔍 Analisar minha pronúncia
+    </button>
+
+    <div class="an-loading" id="anLoading">
+      <div class="spinner"></div>
+      <p>Analisando sua pronúncia…</p>
+    </div>
+
+    <div class="fb-result" id="fbResult"></div>
+  </div>
+
+</div><!-- /card -->
+
+<audio id="audioEl" style="display:none"></audio>
+<div class="toast" id="toast"></div>
+
+<script>
+// ── VOICES (free tier) ────────────────────────────────────────────
+const VOICES = {
+  us_male:   {id:'pNInz6obpgDQGcFmaJgB', lbl:'Adam — American Male'},
+  us_female: {id:'EXAVITQu4vr4xnSDxMaL', lbl:'Rachel — American Female'},
+  uk_male:   {id:'onwK4e9ZLuTAKqWW03F9', lbl:'Daniel — British Male'},
+  uk_female: {id:'XB0fDUnXU5powFXDhCwa', lbl:'Charlotte — British Female'},
+};
+
+// ── STATE ─────────────────────────────────────────────────────────
+let apiKey = localStorage.getItem('el_key') || '';
+let voiceKey = 'us_male';
+let speed = 1.0;
+let looping = false;
+let words = [], sentences = [];
+let cache = {};
+let shadOpen = false;
+let activeTab = 'listen';
+let recBlob = null, recUrl = null;
+let recMR = null, recChunks = [];
+let recTimer = null, recSecs = 0, recActive = false;
+let waveInt = null;
+
+const audio = document.getElementById('audioEl');
+
+// restore key
+if (apiKey) {
+  document.getElementById('apiKeyInput').value = apiKey;
+  document.getElementById('apiStatus').textContent = '✓ API Key salva';
+  document.getElementById('apiStatus').className = 'api-status ok';
+}
+
+// pre-fill text
+document.getElementById('textInput').value = `Today, I woke up at 7am — it was a bit late, since I generally wake up at 6am. I started working at 8am. My job is home office, which makes things easier. For my first breakfast, at 9:30am, I had 3 slices of cheese, a small bread roll, a coffee, and some papaya — I wasn't hungry earlier in the morning.\n\nAt 12pm, I ate again. This time, I had protein yogurt with granola, and then I went to the gym quickly. I really enjoy my lunch break — I have 2 hours, so I use the time to train.\n\nToday was leg day. I did 4 exercises on machines and 2 mobility exercises. It's considered few exercises, but I performed them with good form — I did every movement slowly and with full focus.\n\nAfter that, I came home, took a shower, went back to work, and finished my workday at 6pm.`;
+
+// ── API KEY ───────────────────────────────────────────────────────
+function saveApiKey() {
+  const v = document.getElementById('apiKeyInput').value.trim();
+  if (!v) { toast('Cole sua API key!', true); return; }
+  apiKey = v;
+  localStorage.setItem('el_key', v);
+  document.getElementById('apiStatus').textContent = '✓ API Key salva com sucesso!';
+  document.getElementById('apiStatus').className = 'api-status ok';
+  toast('🔑 Salva!');
+}
+
+// ── TABS ──────────────────────────────────────────────────────────
+function switchTab(t) {
+  activeTab = t;
+  ['listen','shadow','pron'].forEach(id => {
+    document.getElementById('tab-' + id)?.classList.toggle('active', id === t);
+  });
+
+  const inp = document.getElementById('inputSec');
+  const ply = document.getElementById('playerSec');
+  const prn = document.getElementById('pronSec');
+  const nav = document.getElementById('sentNav');
+  const shadBtn = document.getElementById('shadBtn');
+
+  // hide all content areas first
+  prn.style.display = 'none';
+
+  if (t === 'pron') {
+    ply.classList.remove('show');
+    inp.style.display = 'none';
+    prn.style.display = 'block';
+    const raw = document.getElementById('textInput').value.trim();
+    const prev = document.getElementById('txtPreview');
+    prev.innerHTML = raw ? raw.replace(/\n/g,'<br>') : '<span class="txt-preview-empty">Carregue um texto primeiro na aba Listening.</span>';
+    return;
+  }
+
+  // listen or shadow
+  if (words.length) {
+    ply.classList.add('show');
+    inp.style.display = 'none';
+  } else {
+    ply.classList.remove('show');
+    inp.style.display = 'block';
+  }
+
+  if (t === 'shadow') {
+    nav.classList.add('show');
+    shadBtn.style.display = 'flex';
+  } else {
+    nav.classList.remove('show');
+    shadBtn.style.display = 'none';
+    document.getElementById('shadPanel').classList.remove('show');
+    document.getElementById('shadBtn').classList.remove('on');
+    shadOpen = false;
+  }
+}
+
+// ── VOICE ─────────────────────────────────────────────────────────
+function selectVoice(el, key) {
+  document.querySelectorAll('.vpill').forEach(p => p.classList.remove('active'));
+  el.classList.add('active');
+  voiceKey = key;
+  cache = {};
+  toast('🎙️ ' + VOICES[key].lbl);
+}
+
+// ── LOAD TEXT ─────────────────────────────────────────────────────
+async function loadText() {
+  if (!apiKey) { toast('Cole sua API Key primeiro!', true); return; }
+  const raw = document.getElementById('textInput').value.trim();
+  if (!raw) { toast('Cole um texto!', true); return; }
+
+  sentences = raw.match(/[^.!?]+[.!?]+["']?/g) || [raw];
+  sentences = sentences.map(s => s.trim()).filter(Boolean);
+  words = raw.split(/\s+/).filter(Boolean);
+
+  document.getElementById('inputSec').style.display = 'none';
+  document.getElementById('playerSec').classList.add('show');
+  document.getElementById('pronSec').style.display = 'none';
+
+  renderWords(words);
+  renderSentences(sentences);
+  await genAudio(raw, true);
+}
+
+function resetToInput() {
+  audio.pause(); audio.src = '';
+  words = []; sentences = [];
+  document.getElementById('inputSec').style.display = 'block';
+  document.getElementById('playerSec').classList.remove('show');
+  document.getElementById('progFill').style.width = '0%';
+  document.getElementById('timeCur').textContent = '0:00';
+  document.getElementById('timeTot').textContent = '—';
+  setPlayIcon(false);
+}
+
+// ── ELEVENLABS TTS ────────────────────────────────────────────────
+async function elTTS(text) {
+  const vid = VOICES[voiceKey].id;
+  const r = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${vid}`, {
+    method: 'POST',
+    headers: {'xi-api-key': apiKey, 'Content-Type': 'application/json', 'Accept': 'audio/mpeg'},
+    body: JSON.stringify({text, model_id:'eleven_multilingual_v2', voice_settings:{stability:.5,similarity_boost:.85,style:.2,use_speaker_boost:true}})
+  });
+  if (!r.ok) { const e = await r.json().catch(()=>({})); throw new Error(e?.detail?.message || `Erro ${r.status}`); }
+  return URL.createObjectURL(await r.blob());
+}
+
+async function genAudio(text, autoPlay=false) {
+  const key = text.slice(0,80) + voiceKey;
+  setLoading(true); setCtrlDisabled(true);
+  try {
+    let url = cache[key];
+    if (!url) { url = await elTTS(text); cache[key] = url; }
+    audio.src = url; audio.playbackRate = speed; audio.load();
+    audio.onloadedmetadata = () => {
+      document.getElementById('timeTot').textContent = fmt(Math.round(audio.duration));
+      setCtrlDisabled(false);
+    };
+    audio.ontimeupdate = onProgress;
+    audio.onended = onEnded;
+    if (autoPlay) { audio.play(); setPlayIcon(true); }
+  } catch(e) {
+    toast('Erro: ' + e.message, true);
+    document.getElementById('playerSec').classList.remove('show');
+    document.getElementById('inputSec').style.display = 'block';
+  } finally { setLoading(false); }
+}
+
+// ── PLAYBACK ──────────────────────────────────────────────────────
+function togglePlay() {
+  if (audio.paused) { audio.play(); setPlayIcon(true); }
+  else { audio.pause(); setPlayIcon(false); }
+}
+function onProgress() {
+  if (!audio.duration) return;
+  document.getElementById('progFill').style.width = (audio.currentTime/audio.duration*100) + '%';
+  document.getElementById('timeCur').textContent = fmt(Math.round(audio.currentTime));
+}
+function onEnded() {
+  setPlayIcon(false);
+  document.getElementById('progFill').style.width = '100%';
+  if (looping) { audio.currentTime = 0; audio.play(); setPlayIcon(true); }
+}
+function seekAudio(e) {
+  if (!audio.duration) return;
+  audio.currentTime = (e.offsetX / e.currentTarget.offsetWidth) * audio.duration;
+}
+function setSpeed(v, btn) {
+  speed = v; audio.playbackRate = v;
+  document.querySelectorAll('.spill').forEach(p => p.classList.remove('active'));
+  btn.classList.add('active');
+}
+function toggleRepeat() {
+  looping = !looping;
+  document.getElementById('repBtn').classList.toggle('active', looping);
+  toast(looping ? '🔁 Loop ativado' : 'Loop desativado');
+}
+
+async function speakWord(i) {
+  const w = words[i].replace(/[^a-zA-Z'']/g,'');
+  if (!w) return;
+  toast(`"${w}"`);
+  try {
+    const url = await elTTS(w);
+    const t = new Audio(url); t.playbackRate = .85; t.play();
+    clearHi(); document.getElementById('w'+i)?.classList.add('hi');
+    t.onended = clearHi;
+  } catch(e) { toast('Erro', true); }
+}
+
+async function speakSent(i) {
+  const s = sentences[i]; if (!s) return;
+  audio.pause(); setPlayIcon(false);
+  document.querySelectorAll('.sbtn').forEach(b => { b.classList.remove('on'); b.disabled = true; });
+  document.getElementById('sb'+i)?.classList.add('on');
+  setLoading(true);
+  try {
+    const url = await elTTS(s);
+    const t = new Audio(url); t.playbackRate = speed; t.play();
+    hiSent(s);
+    hiSent(i);
+    t.onended = () => {
+      clearHi(); document.getElementById('sb'+i)?.classList.add('on');
+      document.querySelectorAll('.sbtn').forEach(b => b.disabled = false);
+      if (looping) speakSent(i);
+    };
+  } catch(e) { toast('Erro', true); }
+  finally { setLoading(false); }
+}
+
+// ── RENDER ────────────────────────────────────────────────────────
+function renderWords(arr) {
+  document.getElementById('readingArea').innerHTML =
+    arr.map((w,i) => `<span class="word" id="w${i}" onclick="speakWord(${i})">${w} </span>`).join('');
+}
+// Maps sentence index -> start/end word indices
+let sentWordStart = [], sentWordEnd = [];
+
+function renderSentences(arr) {
+  document.getElementById('sentNav').innerHTML =
+    arr.map((_,i) => `<button class="sbtn" id="sb${i}" onclick="speakSent(${i})">Frase ${i+1}</button>`).join('');
+  
+  // Build word index map per sentence
+  sentWordStart = [];
+  sentWordEnd = [];
+  let wi = 0;
+  arr.forEach((sent, si) => {
+    const sentWords = sent.trim().split(/\s+/).filter(Boolean);
+    sentWordStart[si] = wi;
+    sentWordEnd[si] = wi + sentWords.length - 1;
+    wi += sentWords.length;
+  });
+}
+function hiSent(sentIdx) {
+  clearHi();
+  // Calculate which word indices belong to this sentence
+  const start = sentWordStart[sentIdx];
+  const end = sentWordEnd[sentIdx];
+  for (let i = start; i <= end; i++) {
+    document.getElementById('w'+i)?.classList.add('hi');
+  }
+}
+function clearHi() { document.querySelectorAll('.word').forEach(w => w.classList.remove('hi')); }
+function toggleShadow() {
+  shadOpen = !shadOpen;
+  document.getElementById('shadPanel').classList.toggle('show', shadOpen);
+  document.getElementById('shadBtn').classList.toggle('on', shadOpen);
+}
+
+// ── RECORDING ─────────────────────────────────────────────────────
+async function toggleRec() {
+  if (recActive) { stopRec(); return; }
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({audio:true});
+    recChunks = [];
+    recMR = new MediaRecorder(stream);
+    recMR.ondataavailable = e => recChunks.push(e.data);
+    recMR.onstop = () => {
+      recBlob = new Blob(recChunks, {type:'audio/webm'});
+      recUrl = URL.createObjectURL(recBlob);
+      document.getElementById('recPlayback').classList.add('show');
+      document.getElementById('analyzeBtn').disabled = false;
+      stream.getTracks().forEach(t => t.stop());
+    };
+    recMR.start();
+    recActive = true; recSecs = 0;
+    document.getElementById('recBtn').classList.add('recording');
+    document.getElementById('recBtn').textContent = '⏹️';
+    document.getElementById('recLbl').textContent = 'Gravando… toque para parar';
+    recTimer = setInterval(() => { recSecs++; document.getElementById('recTimer').textContent = fmt(recSecs); }, 1000);
+    waveInt = setInterval(() => {
+      document.querySelectorAll('.wave span').forEach(b => b.style.height = (8+Math.random()*26)+'px');
+    }, 120);
+  } catch(e) { toast('Permita acesso ao microfone!', true); }
+}
+function stopRec() {
+  if (recMR && recMR.state !== 'inactive') recMR.stop();
+  recActive = false;
+  clearInterval(recTimer); clearInterval(waveInt);
+  document.querySelectorAll('.wave span').forEach(b => b.style.height = '8px');
+  document.getElementById('recBtn').classList.remove('recording');
+  document.getElementById('recBtn').textContent = '🎙️';
+  document.getElementById('recLbl').textContent = 'Gravação concluída — analise ou grave novamente';
+  document.getElementById('recTimer').textContent = '';
+}
+function playRec() { if (recUrl) new Audio(recUrl).play(); }
+
+// ── ANALYZE ───────────────────────────────────────────────────────
+async function analyze() {
+  if (!recBlob) { toast('Grave primeiro!', true); return; }
+  const origText = document.getElementById('textInput').value.trim();
+  if (!origText) { toast('Carregue um texto na aba Listening!', true); return; }
+  if (!apiKey) { toast('Cole sua API Key ElevenLabs!', true); return; }
+
+  document.getElementById('analyzeBtn').disabled = true;
+  document.getElementById('anLoading').classList.add('show');
+  document.getElementById('fbResult').classList.remove('show');
+
+  let transcribed = '';
+
+  // Step 1: ElevenLabs Speech-to-Text (scribe_v1)
+  try {
+    const fd = new FormData();
+    fd.append('audio', recBlob, 'rec.webm');
+    fd.append('model_id', 'scribe_v1');
+    fd.append('language_code', 'en');
+    const r = await fetch('https://api.elevenlabs.io/v1/speech-to-text', {
+      method: 'POST',
+      headers: { 'xi-api-key': apiKey },
+      body: fd
+    });
+    if (r.ok) {
+      const d = await r.json();
+      transcribed = d.text || d.transcript || '';
+    } else {
+      const err = await r.json().catch(()=>({}));
+      console.warn('STT error:', err);
+    }
+  } catch(e) {
+    console.warn('STT failed:', e);
+  }
+
+  // Step 2: Build feedback locally (no external AI call - avoids CORS)
+  try {
+    const fb = buildFeedback(origText, transcribed);
+    showFeedback(fb, transcribed, origText);
+  } catch(e) {
+    toast('Erro na análise: ' + e.message, true);
+  } finally {
+    document.getElementById('anLoading').classList.remove('show');
+    document.getElementById('analyzeBtn').disabled = false;
+  }
+}
+
+function buildFeedback(orig, transcribed) {
+  // Normalize both texts for comparison
+  const normalize = t => t.toLowerCase().replace(/[^a-z\s]/g,' ').replace(/\s+/g,' ').trim();
+  const origWords = normalize(orig).split(' ');
+  const spokenWords = transcribed ? normalize(transcribed).split(' ') : [];
+
+  let score = 0;
+  let missed = [], correct = [], extra = [];
+
+  if (transcribed) {
+    // Word-level comparison
+    const origSet = new Set(origWords);
+    const spokenSet = new Set(spokenWords);
+    correct = origWords.filter(w => spokenSet.has(w) && w.length > 2);
+    missed = origWords.filter(w => !spokenSet.has(w) && w.length > 2);
+    extra = spokenWords.filter(w => !origSet.has(w) && w.length > 2);
+    const accuracy = correct.length / Math.max(origWords.length, 1);
+    score = Math.round(accuracy * 100);
+  }
+
+  // Common Brazilian pronunciation challenges in this specific text
+  const phonemeTips = identifyPhonemes(orig);
+  
+  let level = score >= 75 ? 'great' : score >= 50 ? 'good' : 'needs-work';
+  if (!transcribed) { score = 0; level = 'needs-work'; }
+
+  const titles = {
+    great: 'Excelente leitura! 🎉',
+    good: 'Bom progresso! 👏',
+    'needs-work': transcribed ? 'Continue praticando! 💪' : 'Análise de pronúncia 📋'
+  };
+
+  const improvements = [];
+  if (missed.length > 0) improvements.push(`Palavras não identificadas na sua fala: "${missed.slice(0,4).join('", "')}"`);
+  if (extra.length > 0) improvements.push(`Palavras extras detectadas: "${extra.slice(0,3).join('", "')}" — verifique se leu o texto corretamente`);
+  improvements.push('Pratique o shadowing frase por frase antes de ler o texto todo');
+  if (score < 80) improvements.push('Reduza a velocidade para 0.7× e repita até sentir segurança');
+
+  return {
+    score: transcribed ? score : 50,
+    level,
+    title: titles[level],
+    subtitle: transcribed ? `${correct.length} de ${origWords.length} palavras identificadas` : 'Dicas de pronúncia para este texto',
+    positive: transcribed
+      ? `Você pronunciou corretamente ${correct.length} palavras. ${score >= 60 ? 'Sua fluência está se desenvolvendo bem!' : 'Cada tentativa melhora sua pronúncia!'}`
+      : 'A análise de dicas está pronta com base no texto.',
+    improvements,
+    pronunciation_tips: phonemeTips,
+    common_brazilian_mistakes: getBrazilianMistakes(orig),
+    next_steps: score >= 75
+      ? 'Tente aumentar a velocidade para 1.2× e grave novamente para desafiar sua fluência.'
+      : 'Faça shadowing frase por frase (aba Shadowing), grave cada frase separadamente e compare com o áudio do narrador.'
+  };
+}
+
+function identifyPhonemes(text) {
+  const tips = [];
+  const t = text.toLowerCase();
+  if (/\bwoke|wake|work|workout\b/.test(t)) tips.push('"woke" — pronuncia-se "wôuk" (o som de "o" longo). Evite dizer "wóki".');
+  if (/\bgenerally\b/.test(t)) tips.push('"generally" — "djen-ruh-lee". O "g" vira "dj" e o "e" central some.');
+  if (/\bhome office\b/.test(t)) tips.push('"home office" — "hôum ó-fiss". O "o" de home é longo, o "fice" soa como "fiss".');
+  if (/\bbreakfast\b/.test(t)) tips.push('"breakfast" — "bréck-fust". O "a" soa como "u" fraco. Evite "bréck-fast".');
+  if (/\bprotein\b/.test(t)) tips.push('"protein" — "prô-teen". Duas sílabas. Evite "pró-te-ín".');
+  if (/\bgranola\b/.test(t)) tips.push('"granola" — "gruh-nô-luh". O "a" final é neutro (schwa).');
+  if (/\bexercises?\b/.test(t)) tips.push('"exercise" — "éck-ser-size". O "x" vira "ck+s" e o final soa como "size".');
+  if (/\bmobility\b/.test(t)) tips.push('"mobility" — "mow-bí-luh-tee". O "o" inicial é longo, ênfase na 2ª sílaba.');
+  if (/\bperformed\b/.test(t)) tips.push('"performed" — "per-fórmd". O "r" americano é retroflexo — a língua se curva para trás.');
+  if (/\bfinished\b/.test(t)) tips.push('"finished" — "fí-nisht". O "-ed" após "sh" soa como "t", não "ed".');
+  if (tips.length === 0) tips.push('Foque em pronunciar cada sílaba claramente sem acelerar no final das frases.');
+  return tips.slice(0, 4);
+}
+
+function getBrazilianMistakes(text) {
+  const t = text.toLowerCase();
+  const mistakes = [];
+  if (/\bthe\b/.test(t)) mistakes.push('"the" antes de vogal soa "dhi" (ex: "dhi apple"), e antes de consoante soa "dhuh"');
+  if (/\bwas|were\b/.test(t)) mistakes.push('Brasileiros tendem a dizer "waz" para "was" — o som correto é "wuz"');
+  if (/\bwork\b/.test(t)) mistakes.push('"work" — evite adicionar vogal no final: "wórki". Termine firme: "wuhrk"');
+  if (/\bth\b|\bthe\b|\bthat\b|\bthen\b/.test(t)) mistakes.push('O "th" (the, that, then) — coloque a língua entre os dentes e sopre. Não substitua por "d" ou "f"');
+  if (/\bed\b|\bperformed|finished|started\b/.test(t)) mistakes.push('Verbos no passado com "-ed": "performed" → "perforMD", "finished" → "finishT". O "-ed" raramente é "êd"');
+  return mistakes.slice(0,3).join('. ') || 'Atenção ao ritmo: inglês é uma língua de ritmo acentual — algumas sílabas são mais longas e outras quase desaparecem.';
+}
+
+function showFeedback(fb, tr, orig) {
+  const sc = fb.level || 'good';
+  const em = fb.score >= 75 ? '🌟' : fb.score >= 50 ? '👍' : '💪';
+  let h = `<div class="score-band">
+    <div class="score-circle ${sc}">${fb.score}</div>
+    <div class="score-info"><div class="score-title">${fb.title||''}</div><div class="score-sub">${fb.subtitle||''}</div></div>
+    <div style="font-size:28px">${em}</div>
+  </div>`;
+
+  if (tr) h += `<div class="cmp-box">
+    <div class="cmp-item orig"><div class="cmp-lbl">✅ Texto original</div><div class="cmp-txt">${orig.slice(0,200)}${orig.length>200?'…':''}</div></div>
+    <div class="cmp-item yours"><div class="cmp-lbl">🎙️ O que você falou</div><div class="cmp-txt">${tr}</div></div>
+  </div>`;
+
+  if (fb.positive) h += `<div class="fb-blk pos"><div class="fb-blk-t">✅ Pontos positivos</div><p>${fb.positive}</p></div>`;
+  if (fb.improvements?.length) h += `<div class="fb-blk imp"><div class="fb-blk-t">💡 Como melhorar</div><ul>${fb.improvements.map(i=>`<li>${i}</li>`).join('')}</ul></div>`;
+  if (fb.pronunciation_tips?.length) h += `<div class="fb-blk err"><div class="fb-blk-t">🔊 Pronúncia — atenção</div><ul>${fb.pronunciation_tips.map(t=>`<li>${t}</li>`).join('')}</ul></div>`;
+  if (fb.common_brazilian_mistakes) h += `<div class="fb-blk tip"><div class="fb-blk-t">🇧🇷 Erros comuns de brasileiros</div><p>${fb.common_brazilian_mistakes}</p></div>`;
+  if (fb.next_steps) h += `<div class="fb-blk tip"><div class="fb-blk-t">🎯 Próximo passo</div><p>${fb.next_steps}</p></div>`;
+  h += `<button class="retry-btn" onclick="resetPron()">🔄 Gravar novamente</button>`;
+
+  document.getElementById('fbResult').innerHTML = h;
+  document.getElementById('fbResult').classList.add('show');
+  document.getElementById('fbResult').scrollIntoView({behavior:'smooth', block:'start'});
+}
+
+function resetPron() {
+  recBlob = null; recUrl = null;
+  document.getElementById('recPlayback').classList.remove('show');
+  document.getElementById('analyzeBtn').disabled = true;
+  document.getElementById('fbResult').classList.remove('show');
+  document.getElementById('recBtn').textContent = '🎙️';
+  document.getElementById('recLbl').textContent = 'Toque para gravar sua leitura';
+  document.getElementById('recTimer').textContent = '';
+}
+
+// ── HELPERS ───────────────────────────────────────────────────────
+function setPlayIcon(p) { document.getElementById('playIco').innerHTML = p ? '<path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/>' : '<path d="M8 5v14l11-7z"/>'; }
+function setCtrlDisabled(d) { document.getElementById('playBtn').disabled = d; document.querySelectorAll('.sbtn').forEach(b => b.disabled = d); }
+function setLoading(on) { document.getElementById('ldAudio').classList.toggle('show', on); }
+function fmt(s) { return `${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`; }
+function toast(msg, err=false) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.className = 'toast show' + (err ? ' err' : '');
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+// ── OCR ───────────────────────────────────────────────────────────
+function handleDrop(e) {
+  e.preventDefault();
+  document.getElementById('ocrZone').classList.remove('drag');
+  const file = e.dataTransfer.files[0];
+  if (file && file.type.startsWith('image/')) processOCR(file);
+}
+
+function handleFileSelect(e) {
+  const file = e.target.files[0];
+  if (file) processOCR(file);
+}
+
+async function processOCR(file) {
+  // Show preview
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    document.getElementById('ocrImg').src = e.target.result;
+    document.getElementById('ocrPreview').classList.add('show');
+    document.getElementById('ocrPreviewLbl').textContent = file.name || 'Imagem carregada';
+  };
+  reader.readAsDataURL(file);
+
+  document.getElementById('ocrLoading').classList.add('show');
+  document.getElementById('loadBtn').disabled = true;
+
+  try {
+    const b64 = await fileToBase64(file);
+    const mediaType = file.type || 'image/jpeg';
+
+    // Use Anthropic API — works inside Claude.ai artifacts (no CORS)
+    const response = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 1500,
+        messages: [{
+          role: 'user',
+          content: [
+            {
+              type: 'image',
+              source: { type: 'base64', media_type: mediaType, data: b64 }
+            },
+            {
+              type: 'text',
+              text: 'Extract ALL text from this image exactly as written. This is a student diary or notes app screenshot with English text (possibly handwritten). Preserve all paragraphs and line breaks. Return ONLY the raw extracted text — no commentary, no corrections, no explanations.'
+            }
+          ]
+        }]
+      })
+    });
+
+    if (!response.ok) {
+      // If running outside Claude.ai (CORS blocked), show manual instruction
+      showOcrManualFallback();
+      return;
+    }
+
+    const data = await response.json();
+    const extracted = data.content?.[0]?.text?.trim() || '';
+
+    if (extracted) {
+      document.getElementById('textInput').value = extracted;
+      toast('✅ Texto extraído com sucesso!');
+      document.getElementById('textInput').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    } else {
+      showOcrManualFallback();
+    }
+
+  } catch(e) {
+    // CORS or network error — show manual fallback
+    showOcrManualFallback();
+  } finally {
+    document.getElementById('ocrLoading').classList.remove('show');
+    document.getElementById('loadBtn').disabled = false;
+  }
+}
+
+function showOcrManualFallback() {
+  // Replace OCR zone with a friendly instruction
+  const zone = document.getElementById('ocrZone');
+  zone.innerHTML = `
+    <div class="ocr-icon">💡</div>
+    <div class="ocr-title" style="color:var(--accent)">Como usar o OCR</div>
+    <div class="ocr-sub" style="line-height:1.7;margin-top:6px">
+      O OCR funciona <strong style="color:var(--text)">dentro do Claude.ai</strong>.<br>
+      No tablet: abra <strong style="color:var(--accent2)">claude.ai</strong> no navegador,<br>
+      acesse essa conversa e use o app de lá.<br><br>
+      <strong style="color:var(--text)">Ou:</strong> envie o print aqui no chat do Claude<br>
+      e peça para extrair o texto — depois cole abaixo.
+    </div>
+  `;
+  zone.style.cursor = 'default';
+}
+
+function fileToBase64(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => {
+      // Remove the data:image/...;base64, prefix
+      const b64 = reader.result.split(',')[1];
+      resolve(b64);
+    };
+    reader.onerror = reject;
+    reader.readAsDataURL(file);
+  });
+}
+
+</script>
+
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('sw.js').catch(() => {});
+  });
+}
+</script>
+</body>
+</html>
